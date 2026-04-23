@@ -1,0 +1,12 @@
+node_modules
+.next
+out
+dist
+public
+package-lock.json
+.env
+.env.local
+.eslintignore
+*.log
+.vscode
+.idea

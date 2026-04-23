@@ -1,0 +1,3 @@
+# Mengabaikan folder backup model dan output audio di root
+models_backup/
+*.wav

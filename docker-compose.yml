@@ -1,0 +1,41 @@
+services:
+  # ============================================================================
+  # BACKEND - TTS API (Python + FastAPI + XTTS v2)
+  # ============================================================================
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: xtts-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/src:/app/src
+      - ./backend/data:/app/data
+      - ./backend/models:/app/models
+    environment:
+      - PYTHONUNBUFFERED=1
+      - TTS_MODE=REAL
+      - PRELOAD_MODEL=false
+      - ENABLE_PERF_LOGGING=true
+    restart: unless-stopped
+
+  # ============================================================================
+  # FRONTEND - Web UI (Next.js + React + TypeScript)
+  # ============================================================================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: xtts-frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    environment:
+      - NODE_ENV=development
+    # depends_on:
+    #   - backend
+    restart: unless-stopped

@@ -1,0 +1,21 @@
+Welcome to the XTTS-v2 Desktop Text-to-Speech Application!
+ 
+This application allows you to convert text from PDF and text files into speech using the XTTS-v2 model. This innovative application leverages the cutting-edge XTTS-v2 model to seamlessly transform your PDF documents and plain text files into highly expressive, natural-sounding speech that captures the subtle nuances of human intonation. By integrating advanced neural text-to-speech technology, the system moves beyond robotic synthesizers to deliver a premium auditory experience characterized by realistic prosody, emotional depth, and crystal-clear articulation. Whether you are looking to boost your productivity by multitasking during a commute, seeking an accessible solution for visual impairments, or simply preferring to consume long-form content through immersive audio, this tool provides a sophisticated bridge between written data and high-fidelity vocal performance, ensuring that every sentence is delivered with the professional quality and rhythmic flow of a human narrator.
+ 
+Features:
+- Read text from PDF files
+- Read text from plain text files
+- Convert text to speech using XTTS-v2
+- Play the generated audio
+- Save the audio to a file
+
+To get started:
+1. Select a PDF or text file using the Browse button
+2. Click "Convert to Speech" to generate audio
+3. Use "Play Audio" to listen to the generated speech
+4. Optionally, save the audio using "Save Audio"
+
+Enjoy your text-to-speech experience!
+
+12
+1112

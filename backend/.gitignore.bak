@@ -1,0 +1,23 @@
+# Python Cache
+__pycache__/
+*.pyc
+
+# Virtual Environment
+venv/
+env/
+.venv/
+
+# Environment Variables (Credential Rahasia)
+.env
+
+# Large AI Models (Download manual via script)
+models/
+
+# Generated Data / Temp Files
+data/temp/
+data/output/
+generated_audio/
+
+# IDE Settings
+.vscode/
+.idea/

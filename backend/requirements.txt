@@ -1,0 +1,33 @@
+# ============================================================================
+# REQUIREMENTS.TXT - KoTA108 TTS Backend
+# ============================================================================
+# ============================================================================
+
+# --- 1. PyTorch (CPU/GPU)---
+torch
+torchaudio
+
+# --- 2. Framework API ---
+fastapi==0.104.1
+uvicorn==0.24.0
+python-multipart
+langchain-text-splitters==0.3.0
+pydantic==2.7.4 
+pypdf>=3.17.0
+pydantic-settings
+python-dotenv==1.0.0
+huggingface-hub
+
+# --- 3. Audio Utilities ---
+pydub==0.25.1
+librosa>=0.10.0
+soundfile
+deepfilternet
+scipy>=1.9.0
+
+# --- 4. ML & Transformers ---
+transformers==4.33.0
+numpy==1.22.0 
+
+# --- 5. Core Model XTTS  ---
+TTS==0.22.0
