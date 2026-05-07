@@ -1,15 +1,62 @@
 import torch
 import os
+import torchaudio
+import soundfile as sf
+import numpy as np
+from pydub import AudioSegment
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from src.api.routers import main_router
 from src.core import model_loader
 from src.core import config
+from src.core.logger import logger
 
+# ============================================================================
+# PATCHING - Pembacaan audio untuk environment Linux/Docker
+# ============================================================================
+def aggressive_patch_load(filepath, **kwargs):
+    """Patching torchaudio.load menggunakan soundfile/pydub sebagai fallback.
+    PENTING: Harus mengembalikan FloatTensor (float32), bukan DoubleTensor (float64).
+    sf.read() mengembalikan float64 numpy array, sehingga torch.from_numpy() akan
+    menghasilkan DoubleTensor yang menyebabkan error 'expected Double but found Float'
+    pada conv1d di HiFiGAN decoder. Solusi: gunakan torch.FloatTensor() secara eksplisit.
+    """
+    filepath = str(filepath)
+    try:
+        data, samplerate = sf.read(filepath)
+    except Exception:
+        audio = AudioSegment.from_file(filepath)
+        data = audio.get_array_of_samples()
+        samplerate = audio.frame_rate
+        data = np.array(data).astype(np.float32) / 32768.0
+    
+    tensor = torch.FloatTensor(np.array(data, dtype=np.float32))
+    if tensor.ndim == 1:
+        tensor = tensor.unsqueeze(0)
+    else:
+        tensor = tensor.transpose(0, 1)
+    return tensor, samplerate
+
+# Terapkan patch secara global
+torchaudio.load = aggressive_patch_load
+
+def aggressive_patch_save(filepath, src, sample_rate, **kwargs):
+    """Patching torchaudio.save karena versi baru butuh torchcodec"""
+    filepath = str(filepath)
+    audio_np = src.numpy()
+    if audio_np.ndim == 2:
+        audio_np = audio_np.T  # (channels, samples) -> (samples, channels)
+    sf.write(filepath, audio_np, sample_rate)
+
+torchaudio.save = aggressive_patch_save
+
+# ============================================================================
+# INITIALIZATION
+# ============================================================================
 app = FastAPI(
-    title="KoTA108 TTS API",
-    description="Text-to-Speech API dengan Smart Chunking",
-    version="2.0.0"
+    title="Naraswara TTS API",
+    description="Implementasi Increment 1: Audio Synthesis (PSPEC-001 s/d 007)",
+    version="1.0.0"
 )
 
 app.add_middleware(
@@ -23,50 +70,46 @@ app.add_middleware(
 app.include_router(main_router)
 
 # ============================================================================
-# STARTUP VALIDATION - Cek GPU/CPU environment & Preload Model
+# STARTUP VALIDATION 
 # ============================================================================
 @app.on_event("startup")
 async def startup_event():
-    """Validasi environment saat startup"""
-    print("\n" + "=" * 60)
-    print("KoTA108 TTS API STARTUP")
-    print("=" * 60)
+    """Validasi environment & Preload Model saat startup"""
+    logger.info("=" * 60)
+    logger.info("NARASWARA TTS API STARTUP")
+    logger.info("=" * 60)
 
     if torch.cuda.is_available():
-        print(f"   Device: GPU (CUDA)")
-        print(f"   GPU Name: {torch.cuda.get_device_name(0)}")
-        print(f"   GPU Memory: {torch.cuda.get_device_properties(0).total_memory / 1024**3:.2f} GB")
-        print(f"   CUDA Version: {torch.version.cuda}")
+        logger.info(f"Device: GPU (CUDA)")
+        logger.info(f"GPU Name: {torch.cuda.get_device_name(0)}")
+        logger.info(f"GPU Memory: {torch.cuda.get_device_properties(0).total_memory / 1024**3:.2f} GB")
+        logger.info(f"CUDA Version: {torch.version.cuda}")
     else:
-        print(f"   Device: CPU")
-        print(f"   Note: GPU tidak tersedia, inference akan berjalan di CPU")
+        logger.info(f"Device: CPU")
+        logger.warning(f"Note: GPU tidak tersedia, inference akan berjalan di CPU")
 
-    print("=" * 60)
+    logger.info("=" * 60)
 
     if config.PRELOAD_MODEL:
-        print("\n Preloading model... (ini mungkin memakan waktu beberapa detik)")
+        logger.info("Preloading model... (ini mungkin memakan waktu beberapa detik)")
         try:
             model = model_loader.load_model()
             if model:
-                print("   Model berhasil di-preload ke memory!")
-                print("   Request pertama akan lebih cepat.")
+                logger.info("Model berhasil di-preload ke memory! Request pertama akan lebih cepat.")
             else:
-                print("   Model gagal di-preload, akan dicoba saat request pertama.")
+                logger.warning("Model gagal di-preload, akan dicoba saat request pertama.")
         except Exception as e:
-            print(f"  Error saat preload model: {e}")
-            print("   Model akan di-load saat request pertama.")
-    else:
-        print("\n  Model akan di-load on-demand saat request pertama.")
-        print("   (Set PRELOAD_MODEL=true untuk preload di startup)")
+            logger.error(f"Error saat preload model: {e}")
+            logger.warning("Model akan di-load saat request pertama.")
 
-    print("=" * 60 + "\n")
+    logger.info("=" * 60)
 
 @app.get("/")
 async def root():
     return {
-        "message": "KoTA108 TTS API is running",
+        "message": "Naraswara TTS API is running",
         "docs": "/docs",
-        "version": "2.0.0 (Refactored)",
+        "version": "1.0.0 (Increment 1 Refactored)",
         "mode": config.TTS_MODE 
     }
 

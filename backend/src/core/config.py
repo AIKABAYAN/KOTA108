@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from src.core.logger import logger
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 TTS_MODE: str = os.getenv("TTS_MODE", "REAL").upper()
@@ -16,9 +17,9 @@ REFERENCES_DIR: str = str(DATA_DIR / "references")
 
 def init_directories():
     """
-    Otomatis membuat folder saat aplikasi (modul ini) dijalankan.
+    Otomatis membuat folder saat aplikasi dijalankan.
     """
-    print("[Config] Memastikan folder data tersedia...")
+    logger.info("[Config] Memastikan folder data tersedia...")
     os.makedirs(TEMP_DIR, exist_ok=True)
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     os.makedirs(REFERENCES_DIR, exist_ok=True)

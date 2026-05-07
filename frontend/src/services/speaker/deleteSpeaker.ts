@@ -3,8 +3,8 @@
  * Handles deleting a speaker
  */
 
-import type { DeleteSpeakerResponse } from '@/plugins/interfaces/speakerInterface'
-import { API_BASE_PATH } from '@/plugins/utils/constants'
+import type { DeleteSpeakerResponse } from '@/interfaces/speaker.interface'
+import { API_BASE_PATH } from '@/utils/constants'
 import baseService from '@/services/baseService'
 
 export async function deleteSpeaker(speakerId: string): Promise<DeleteSpeakerResponse> {

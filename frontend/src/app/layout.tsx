@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Quicksand } from "next/font/google";
 import "./globals.css";
-import ThemeProviderWrapper from "@/components/shared/ThemeProviderWrapper";
-import ReactQueryProvider from "@/components/shared/ReactQueryProvider";
+import ThemeProviderWrapper from "@/components/providers/ThemeProviderWrapper";
+import ReactQueryProvider from "@/components/providers/ReactQueryProvider";
 
 const quicksand = Quicksand({
   subsets: ["latin"],
@@ -33,10 +33,10 @@ export default function RootLayout({
                   const shouldBeDark = theme === 'dark' || (!theme && prefersDark);
                   if (shouldBeDark) {
                     document.documentElement.classList.add('dark');
-                    console.log('🌙 Script: Dark mode initialized');
+                    console.log('Script: Dark mode initialized');
                   } else {
                     document.documentElement.classList.remove('dark');
-                    console.log('☀️ Script: Light mode initialized');
+                    console.log('Script: Light mode initialized');
                   }
                 } catch (e) {
                   console.error('Theme script error:', e);

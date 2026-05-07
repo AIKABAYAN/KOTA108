@@ -3,8 +3,8 @@
  * Handles TTS chunk generation from text or PDF with voice reference
  */
 
-import type { GenerateChunksParams, GenerateChunksResponse } from '@/plugins/interfaces/ttsInterface'
-import { API_BASE_PATH, DEFAULT_LANGUAGE } from '@/plugins/utils/constants'
+import type { GenerateChunksParams, GenerateChunksResponse } from '@/interfaces/tts.interface'
+import { API_BASE_PATH, DEFAULT_LANGUAGE } from '@/utils/constants'
 import baseService from '@/services/baseService'
 
 const ENDPOINT = `${API_BASE_PATH}/tts/generate`

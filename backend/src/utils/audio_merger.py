@@ -1,33 +1,34 @@
 import os
 from pydub import AudioSegment
 from src.core import config 
+from src.core.logger import logger 
 
-def merge_wavs(chunk_paths, output_filename, crossfade=20, pause_between_chunks_ms=0):
+def concatenate_audio(sorted_audio_chunks, output_filename, crossfade=20, pause_between_chunks_ms=0):
     """
     Menggabungkan beberapa file audio menjadi satu file (WAV/MP3).
     """
-    if not chunk_paths:
-        print("Error Merger: Tidak ada file untuk digabungkan.")
+    if not sorted_audio_chunks:
+        logger.error("Error Merger: Tidak ada file untuk digabungkan.")
         return None
 
-    print(f"Merging {len(chunk_paths)} file (Crossfade: {crossfade}ms)...")
+    logger.info(f"Merging {len(sorted_audio_chunks)} file (Crossfade: {crossfade}ms)...")
 
     try:
-        combined = AudioSegment.from_file(chunk_paths[0])
+        concatenated_audio = AudioSegment.from_file(sorted_audio_chunks[0])
 
-        for i in range(1, len(chunk_paths)):
-            path = chunk_paths[i]
+        for i in range(1, len(sorted_audio_chunks)):
+            path = sorted_audio_chunks[i]
             if os.path.exists(path):
                 next_clip = AudioSegment.from_file(path)
 
                 if pause_between_chunks_ms > 0:
                     silent_gap = AudioSegment.silent(duration=pause_between_chunks_ms)
-                    combined += silent_gap
+                    concatenated_audio += silent_gap
  
-                if len(combined) > 0 and len(next_clip) > crossfade:
-                    combined = combined.append(next_clip, crossfade=crossfade)
+                if len(concatenated_audio) > 0 and len(next_clip) > crossfade:
+                    concatenated_audio = concatenated_audio.append(next_clip, crossfade=crossfade)
                 else:
-                    combined += next_clip
+                    concatenated_audio += next_clip
 
         os.makedirs(config.OUTPUT_DIR, exist_ok=True)
 
@@ -35,17 +36,17 @@ def merge_wavs(chunk_paths, output_filename, crossfade=20, pause_between_chunks_
         if output_filename.endswith(".mp3"):
             fmt = "mp3"
         
-        final_path = os.path.join(config.OUTPUT_DIR, output_filename)
+        final_audio = os.path.join(config.OUTPUT_DIR, output_filename)
 
-        print(f"Exporting audio to {fmt.upper()}...")
+        logger.info(f"Exporting audio to {fmt.upper()}...")
         if fmt == "mp3":
-            combined.export(final_path, format="mp3", bitrate="192k")
+            concatenated_audio.export(final_audio, format="mp3", bitrate="192k")
         else:
-            combined.export(final_path, format="wav")
+            concatenated_audio.export(final_audio, format="wav")
         
-        print(f"Audio Final Tersimpan: {final_path}")
-        return final_path
+        logger.info(f"Audio Final Tersimpan: {final_audio}")
+        return final_audio
 
     except Exception as e:
-        print(f"CRITICAL ERROR saat merging: {e}")
+        logger.error(f"CRITICAL ERROR saat merging: {e}")
         return None

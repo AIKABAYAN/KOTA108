@@ -31,3 +31,4 @@ numpy==1.22.0
 
 # --- 5. Core Model XTTS  ---
 TTS==0.22.0
+num2words

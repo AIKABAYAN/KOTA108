@@ -5,23 +5,44 @@ services:
       dockerfile: Dockerfile.gpu
     container_name: xtts-backend-gpu
     ports:
-      - "8001:8000" 
+      - "8001:8000"
     volumes:
       - ./backend/src:/app/src
       - ./backend/data:/app/data
       - ./backend/models:/app/models
     environment:
       - PYTHONUNBUFFERED=1
-      - NVIDIA_VISIBLE_DEVICES=all 
-      - TTS_MODE=REAL 
-      - PRELOAD_MODEL=true 
+      - NVIDIA_VISIBLE_DEVICES=all
+      - TTS_MODE=REAL
+      - PRELOAD_MODEL=true
       - ENABLE_PERF_LOGGING=true
     deploy:
       resources:
         reservations:
           devices:
             - driver: nvidia
-              count: all 
+              count: all
               capabilities: [gpu]
     stdin_open: true
-    tty: true        
+    tty: true
+
+  # ============================================================================
+  # FRONTEND - Web UI (Tersambung ke Backend GPU)
+  # ============================================================================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: xtts-frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+      - BACKEND_INTERNAL_URL=http://xtts-backend-gpu:8000
+    depends_on:
+      - backend-gpu
+    restart: unless-stopped

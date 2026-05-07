@@ -3,7 +3,7 @@
  * Handles TTS generation and merging into single audio file
  */
 
-import { API_BASE_PATH, DEFAULT_LANGUAGE, DEFAULT_SPEAKER_ID } from '@/plugins/utils/constants'
+import { API_BASE_PATH, DEFAULT_LANGUAGE, DEFAULT_SPEAKER_ID } from '@/utils/constants'
 import baseService from '@/services/baseService'
 
 export interface GenerateAndMergeParams {

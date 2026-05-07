@@ -1,17 +1,10 @@
 # ============================================================================
 # BACKEND DOCKERFILE - GPU (NVIDIA CUDA 12.1)
 # ============================================================================
-# Untuk Production/Development dengan GPU
-# Model XTTS v2 di-download saat build untuk performa maksimal
-# ============================================================================
 
-# Gunakan base image NVIDIA CUDA yang sudah termasuk Python
 FROM nvidia/cuda:12.1.1-cudnn8-devel-ubuntu22.04
-
-# Set non-interactive frontend untuk menghindari prompt saat instalasi
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Install Python 3.10 dan dependensi sistem
 RUN apt-get update && apt-get install -y \
     python3.10 \
     python3-pip \
@@ -29,26 +22,22 @@ RUN apt-get update && apt-get install -y \
     libssl-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Buat symlink agar 'python' menunjuk ke 'python3.10'
 RUN ln -s /usr/bin/python3.10 /usr/bin/python
 
 WORKDIR /app
 
-# Install Rust (diperlukan untuk beberapa library audio)
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
 ENV PATH="/root/.cargo/bin:${PATH}"
 
 COPY requirements.txt .
-
-# Upgrade pip
 RUN pip install --upgrade pip
 
-# Install PyTorch dengan dukungan CUDA 12.1
-# PENTING: Pastikan versi ini sesuai dengan kebutuhan library TTS Anda.
 RUN pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
 
-# Install sisa requirements
 RUN pip install --no-cache-dir -r requirements.txt
+
+COPY patches/patch_deepfilternet.py /tmp/patch_deepfilternet.py
+RUN python /tmp/patch_deepfilternet.py && rm /tmp/patch_deepfilternet.py
 
 COPY . .
 
@@ -57,20 +46,16 @@ ENV PYTHONPATH=/app
 # ============================================================================
 # DOWNLOAD MODEL XTTS V2 (Production Optimization)
 # ============================================================================
-# Model di-download saat build agar tidak perlu download manual
-# Ukuran model ~2GB, jadi image final akan menjadi ~2.5GB
-# Jika download gagal, model akan di-download saat runtime (fallback)
-# ============================================================================
+
 RUN echo "Downloading XTTS v2 model for production..." && \
     (echo "y" | python download_model.py || echo "Model download skipped, will download at runtime") || true
 
-# CUDA Validation Script - Cek GPU availability saat startup
 COPY <<EOF /app/validate_cuda.py
 import torch
 import sys
 
 print("=" * 60)
-print("🔍 CUDA VALIDATION")
+print("CUDA VALIDATION")
 print("=" * 60)
 print(f"CUDA Available: {torch.cuda.is_available()}")
 if torch.cuda.is_available():
@@ -78,10 +63,10 @@ if torch.cuda.is_available():
     print(f"GPU Count: {torch.cuda.device_count()}")
     print(f"GPU Name: {torch.cuda.get_device_name(0)}")
     print(f"GPU Memory: {torch.cuda.get_device_properties(0).total_memory / 1024**3:.2f} GB")
-    print("✅ GPU READY!")
+    print(" GPU READY!")
 else:
-    print("⚠️ GPU tidak tersedia. Pastikan NVIDIA driver terinstall dan container dijalankan dengan --gpus flag.")
+    print(" GPU tidak tersedia. Pastikan NVIDIA driver terinstall dan container dijalankan dengan --gpus flag.")
 print("=" * 60)
 EOF
 
-CMD ["sh", "-c", "python validate_cuda.py && uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload"]
+CMD ["sh", "-c", "python validate_cuda.py && uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir /app/src"]

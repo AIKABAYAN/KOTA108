@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import Image from 'next/image';
-import { useUploadSpeaker } from '@/plugins/hooks/speaker/useUploadSpeaker';
+import { useUploadSpeaker } from '@/hooks/speaker/useUploadSpeaker';
 
 interface AudioUploadSectionProps {
   onFileUpload?: (file: File, speakerId?: string) => void;

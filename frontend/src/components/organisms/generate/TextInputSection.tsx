@@ -3,7 +3,7 @@
 import React, { useState, useRef } from 'react';
 import Image from 'next/image';
 import ErrorModal from '@/components/molecules/ErrorModal';
-import { MAX_FILE_SIZE_PDF } from '@/plugins/utils/constants';
+import { MAX_FILE_SIZE_PDF } from '@/utils/constants';
 
 interface TextInputSectionProps {
   onGenerateClick: () => void;

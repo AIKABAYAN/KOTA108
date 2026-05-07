@@ -3,8 +3,8 @@
  * Handles speaker reference audio upload
  */
 
-import type { UploadSpeakerResponse } from '@/plugins/interfaces/speakerInterface'
-import { API_BASE_PATH } from '@/plugins/utils/constants'
+import type { UploadSpeakerResponse } from '@/interfaces/speaker.interface'
+import { API_BASE_PATH } from '@/utils/constants'
 import baseService from '@/services/baseService'
 
 const ENDPOINT = `${API_BASE_PATH}/speakers`

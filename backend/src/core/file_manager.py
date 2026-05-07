@@ -4,6 +4,7 @@ import glob
 import shutil
 
 from src.core import config
+from src.core.logger import logger
 
 def create_session_folder():
     """
@@ -14,7 +15,7 @@ def create_session_folder():
 
     os.makedirs(session_folder_path, exist_ok=True)
 
-    print(f"Session Baru dibuat: {session_id} di {session_folder_path}")
+    logger.info(f"Session Baru dibuat: {session_id} di {session_folder_path}")
     return session_id, session_folder_path
 
 def get_output_path(filename):
@@ -44,7 +45,7 @@ def create_reference_session_folder(session_id: str) -> str:
     """
     ref_folder = os.path.join(config.REFERENCES_DIR, session_id)
     os.makedirs(ref_folder, exist_ok=True)
-    print(f"Reference folder dibuat: {ref_folder}")
+    logger.info(f"Reference folder dibuat: {ref_folder}")
     return ref_folder
 
 def cleanup_session(session_folder_path):
@@ -54,11 +55,11 @@ def cleanup_session(session_folder_path):
     try:
         if os.path.exists(session_folder_path):
             shutil.rmtree(session_folder_path)
-            print(f"Cleanup: Folder sesi {session_folder_path} dan isinya telah dihapus.")
+            logger.info(f"Cleanup: Folder sesi {session_folder_path} dan isinya telah dihapus.")
         else:
-            print(f"Cleanup: Folder sesi {session_folder_path} tidak ditemukan.")
+            logger.info(f"Cleanup: Folder sesi {session_folder_path} tidak ditemukan.")
     except Exception as e:
-        print(f"Error saat cleanup session {session_folder_path}: {e}")
+        logger.error(f"Error saat cleanup session {session_folder_path}: {e}")
 
 def init_directories():
     os.makedirs(config.TEMP_DIR, exist_ok=True)
